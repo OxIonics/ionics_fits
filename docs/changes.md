@@ -10,6 +10,12 @@ Changes are divided into four categories:
 * Other - small changes, such as tweaks to internals, which most users will not need to be aware of
 * New models
 
+## Unreleased
+
+### Bug fixes
+* Report the parameter name and repetition index when a ``RepeatedModel`` fit
+  is missing an initial estimate.
+
 ## 1.3.0.11
 
 ### Bug fixes
