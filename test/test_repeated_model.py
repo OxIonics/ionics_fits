@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from ionics_fits.models.gaussian import Gaussian
 from ionics_fits.models.rabi import RabiFlopFreq
@@ -6,6 +7,22 @@ from ionics_fits.models.transformations.repeated_model import RepeatedModel
 from ionics_fits.normal import NormalFitter
 
 from .common import Config, check_multiple_param_sets
+
+
+@pytest.mark.parametrize("common", [True, False])
+def test_missing_initial_value_names_parameter(common):
+    class MissingCenter(Gaussian):
+        def estimate_parameters(self, x, y):
+            for name, param in self.parameters.items():
+                if name != "x0":
+                    param.heuristic = 1.0
+
+    model = RepeatedModel(
+        MissingCenter(), common_params=["x0"] if common else [], num_repetitions=1
+    )
+    name = "x0" if common else "x0_0"
+    with pytest.raises(ValueError, match=f"No initial value specified.*`{name}`"):
+        model.estimate_parameters(np.arange(3), np.ones((1, 3)))
 
 
 class DoubleRabiFreq(RepeatedModel):

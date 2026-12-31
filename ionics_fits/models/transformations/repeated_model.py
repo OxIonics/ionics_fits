@@ -35,6 +35,10 @@ class RepeatedModel(Model):
       For each independent parameter ``param``, the results dictionary will have
       additional quantities ``param_mean`` and ``param_peak_peak``.
 
+    If an initial estimate is missing after estimating a repetition's parameters,
+    the error identifies the parameter by its name on the repeated model and
+    gives the zero-based repetition index.
+
     If ``aggregate_results`` is enabled the rules for fit results are modified as
     follows:
 
@@ -159,6 +163,14 @@ class RepeatedModel(Model):
 
             self.model.parameters = params
             self.model.estimate_parameters(x, y[idx * dim : (idx + 1) * dim])
+
+            for param, param_data in params.items():
+                if not param_data.has_initial_value():
+                    name = param if param in self.common_params else f"{param}_{idx}"
+                    raise ValueError(
+                        f"No initial value specified for parameter `{name}` "
+                        f"in repetition {idx}."
+                    )
 
             for param in self.common_params:
                 common_heuristics[param][idx] = params[param].get_initial_value()
